@@ -25,6 +25,24 @@ Aplicação web local (zero APIs externas, zero bibliotecas de ML como TensorFlo
 - **Entropia de Shannon:** `H = -Σ p_i log₂(p_i + ε)`
 - **Loss combinada:** `L = L_LM + 0.5 · L_intent`
 
+## Guia Passo a Passo (Tutorial Interativo)
+
+O app inclui um botão **`Tutorial`** no topo (e o micro-botão **`Entender`** no cabeçalho de cada estágio) com um drawer lateral dockável (`Iniciante` | `Técnico`), mini-glossário offline, progresso salvo em `localStorage` e experimentos reais conectados ao `trace` atual:
+
+0. **O panorama do PRISMA:** o que são `3.366` parâmetros locais, duas cabeças compartilhadas e auditoria real.
+1. **Entrada e normalização:** limpeza Unicode NFC, minúsculas, bytes UTF-8 e limite `maxSeqLen = 16`.
+2. **Tokenização BPE:** fusões gulosa por rank (`179` merges, `V = 240`) com reprodução animada.
+3. **Embeddings e posição:** soma `E[id] + PE[pos]` (`d = 8`) e leitura do mapa semântico PCA 2D.
+4. **Pre-LayerNorm:** recentralização (`μ`, `σ²`, `σ`) e parâmetros `γ`/`β` antes da atenção e da MLP.
+5. **Atenção causal (`Q, K, V`):** máscara diagonal `-∞`, comparação `H1`/`H2` e duelo com/sem `"não"`.
+6. **Bloco MLP e curva GELU:** expansão `8 → 16 → 8`, derivada analítica e foco no neurônio mais ativo.
+7. **Logit Lens:** projeção intermediária (`h₀ → h₁ → h₂`) revelando a evolução da aposta principal.
+8. **Probabilidades, filtros e entropia:** efeito prático de Temperatura (`0.2` vs `1.8`), Top-K, Top-P e Entropia em bits.
+9. **Geração token a token:** loop autorregressivo real anexando `+1 token` ao contexto.
+10. **Cirurgia causal e aprendizado:** silenciamento de cabeças com Ghost Diff e Backpropagation ao vivo.
+
+Atalhos do tutorial: `[` / `]` navegam entre lições e `Esc` fecha o drawer.
+
 ## Como Rodar
 
 ```bash
