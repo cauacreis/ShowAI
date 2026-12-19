@@ -7,3 +7,9 @@ dist
 cloudflared*.log
 .env
 .env.*
+video/node_modules
+video/public/audio
+video/public/generated
+video/out/*.mp4
+video/out/*.wav
+video/out/stills
