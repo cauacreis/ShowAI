@@ -1,0 +1,31 @@
+{
+  "name": "prisma-micro-transformer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Observatório em tempo real de um Micro-Transformer decoder-only local em português",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "train": "node scripts/train.js",
+    "verify:grad": "node scripts/verify_grad.js"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^5.1.0",
+    "@fontsource/jetbrains-mono": "^5.1.0",
+    "@fontsource/space-grotesk": "^5.1.0",
+    "framer-motion": "^11.15.0",
+    "katex": "^0.16.21",
+    "lucide-react": "^0.469.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17",
+    "vite": "^6.0.5"
+  }
+}
