@@ -9,9 +9,12 @@ export function Stage1BPE({
   selectedTokenIdx,
   onSelectToken,
   isActive,
+  isTutorialFocus,
   reverseMode,
   onSelect,
   onOpenFormula,
+  onOpenTutorial,
+  replaySignal = 0,
 }) {
   const mergeSteps = encoding?.mergeSteps || [];
   const maxStep = Math.max(0, mergeSteps.length - 1);
@@ -23,6 +26,14 @@ export function Stage1BPE({
     setPlaying(false);
     setStepIdx(Math.max(0, (encoding?.mergeSteps?.length || 1) - 1));
   }, [encoding?.normalized, encoding?.mergeSteps?.length]);
+
+  // Permite que o Tutorial dispare a reprodução dos merges BPE
+  useEffect(() => {
+    if (replaySignal > 0 && maxStep > 0) {
+      setStepIdx(0);
+      setPlaying(true);
+    }
+  }, [replaySignal, maxStep]);
 
   useEffect(() => {
     if (!playing) return;
@@ -58,8 +69,10 @@ export function Stage1BPE({
       subtitle="Byte-Pair Encoding local aplicando fusões por prioridade (menor rank) diretamente da tabela treinada."
       accentColor="#FBBF24"
       isActive={isActive}
+      isTutorialFocus={isTutorialFocus}
       reverseMode={reverseMode}
       onSelect={onSelect}
+      onOpenTutorial={onOpenTutorial}
       onOpenFormula={() =>
         onOpenFormula({
           title: 'Algoritmo BPE (Merge por Rank)',

@@ -50,9 +50,11 @@ export function Stage7Output({
   onOpenCompare,
   decimals,
   isActive,
+  isTutorialFocus,
   reverseMode,
   onSelect,
   onOpenFormula,
+  onOpenTutorial,
 }) {
   if (!result?.trace?.sampling) return null;
 
@@ -69,8 +71,10 @@ export function Stage7Output({
       subtitle="Distribuição completa do vocabulário, controles Temp/Top-K/Top-P em tempo real, intenção (6 classes) e entropia de Shannon."
       accentColor="#38BDF8"
       isActive={isActive}
+      isTutorialFocus={isTutorialFocus}
       reverseMode={reverseMode}
       onSelect={onSelect}
+      onOpenTutorial={onOpenTutorial}
       onOpenFormula={() =>
         onOpenFormula({
           title: 'Softmax com Temperatura & Entropia',

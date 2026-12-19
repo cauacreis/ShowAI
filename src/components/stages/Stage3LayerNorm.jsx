@@ -11,9 +11,11 @@ export function Stage3LayerNorm({
   onSelectLayer,
   decimals,
   isActive,
+  isTutorialFocus,
   reverseMode,
   onSelect,
   onOpenFormula,
+  onOpenTutorial,
 }) {
   const [sublayer, setSublayer] = useState('ln1'); // ln1 | ln2 | lnFinal
   if (!trace) return null;
@@ -47,8 +49,10 @@ export function Stage3LayerNorm({
       subtitle="Recentralização em média zero e variância unitária antes de aplicar os parâmetros aprendidos γ e β."
       accentColor="#38BDF8"
       isActive={isActive}
+      isTutorialFocus={isTutorialFocus}
       reverseMode={reverseMode}
       onSelect={onSelect}
+      onOpenTutorial={onOpenTutorial}
       onOpenFormula={() =>
         onOpenFormula({
           title: `LayerNorm (${sublayer === 'lnFinal' ? 'LN_f' : `L${selectedLayer + 1}·${sublayer.toUpperCase()}`})`,

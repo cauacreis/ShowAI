@@ -25,9 +25,11 @@ export function Stage4Attention({
   baselineTrace,
   decimals,
   isActive,
+  isTutorialFocus,
   reverseMode,
   onSelect,
   onOpenFormula,
+  onOpenTutorial,
 }) {
   const [headView, setHeadView] = useState('0'); // '0' | '1' | 'both'
   const [subStep, setSubStep] = useState('weights');
@@ -327,8 +329,10 @@ export function Stage4Attention({
       subtitle="Comparação direta das cabeças de atenção, máscara causal triangular e soma residual."
       accentColor="#FBBF24"
       isActive={isActive}
+      isTutorialFocus={isTutorialFocus}
       reverseMode={reverseMode}
       onSelect={onSelect}
+      onOpenTutorial={onOpenTutorial}
       onOpenFormula={() =>
         onOpenFormula({
           title: 'Multi-Head Causal Attention',

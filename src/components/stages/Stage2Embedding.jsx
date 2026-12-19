@@ -59,9 +59,11 @@ export function Stage2Embedding({
   onSelectToken,
   decimals,
   isActive,
+  isTutorialFocus,
   reverseMode,
   onSelect,
   onOpenFormula,
+  onOpenTutorial,
 }) {
   if (!trace || !trace.h0) return null;
   const pos = Math.min(selectedTokenIdx, trace.seqLen - 1);
@@ -81,8 +83,10 @@ export function Stage2Embedding({
       subtitle="Soma exata do vetor semântico aprendido E[id] com o sinal senoidal fixo PE[pos], formando h₀."
       accentColor="#38BDF8"
       isActive={isActive}
+      isTutorialFocus={isTutorialFocus}
       reverseMode={reverseMode}
       onSelect={onSelect}
+      onOpenTutorial={onOpenTutorial}
       onOpenFormula={() =>
         onOpenFormula({
           title: 'Embedding + Positional Encoding',

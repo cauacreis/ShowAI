@@ -11,8 +11,10 @@ export function Stage8Narrative({
   tokenizer,
   decimals,
   isActive,
+  isTutorialFocus,
   reverseMode,
   onSelect,
+  onOpenTutorial,
   onNavigateStage,
   onGenerateOne,
   onAutoComplete,
@@ -45,8 +47,10 @@ export function Stage8Narrative({
       subtitle="Explicação determinística gerada a partir do trace real, continuação token a token e Backpropagation ao vivo."
       accentColor={reverseMode ? '#C084FC' : '#34D399'}
       isActive={isActive}
+      isTutorialFocus={isTutorialFocus}
       reverseMode={reverseMode}
       onSelect={onSelect}
+      onOpenTutorial={onOpenTutorial}
       badge={reverseMode ? 'Backprop ativo' : 'Autoregressivo real'}
     >
       {/* Narrativa derivada dos dados reais */}

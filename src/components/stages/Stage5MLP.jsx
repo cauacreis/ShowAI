@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Scissors, SlidersHorizontal } from 'lucide-react';
 import { StageFrame } from '../shared/StageFrame.jsx';
 import { NeuralGraphCanvas } from '../canvas/NeuralGraphCanvas.jsx';
@@ -18,11 +18,20 @@ export function Stage5MLP({
   onEditWeight,
   decimals,
   isActive,
+  isTutorialFocus,
   reverseMode,
   onSelect,
   onOpenFormula,
+  onOpenTutorial,
+  focusNeuronSignal = null,
 }) {
   const [selectedNeuron, setSelectedNeuron] = useState(0);
+
+  useEffect(() => {
+    if (focusNeuronSignal && typeof focusNeuronSignal.idx === 'number') {
+      setSelectedNeuron(focusNeuronSignal.idx);
+    }
+  }, [focusNeuronSignal]);
   if (!trace) return null;
 
   const layerIdx = Math.min(selectedLayer, trace.layers.length - 1);
@@ -80,8 +89,10 @@ export function Stage5MLP({
       subtitle={`Grafo sináptico completo (${dModel}→${dFf}→${dModel}). Clique em qualquer neurônio para inspecionar pesos, curva GELU e ablação causal.`}
       accentColor="#38BDF8"
       isActive={isActive}
+      isTutorialFocus={isTutorialFocus}
       reverseMode={reverseMode}
       onSelect={onSelect}
+      onOpenTutorial={onOpenTutorial}
       onOpenFormula={() =>
         onOpenFormula({
           title: `MLP L${layerIdx + 1} · Neurônio H${nIdx}`,

@@ -50,10 +50,27 @@ import { Stage8Narrative } from './components/stages/Stage8Narrative.jsx';
 import { AuditModal } from './components/modals/AuditModal.jsx';
 import { CompareModal } from './components/modals/CompareModal.jsx';
 import { TOUR_STOPS, TourOverlay } from './components/modals/TourOverlay.jsx';
+import { TutorialDrawer } from './components/modals/TutorialDrawer.jsx';
 import { WeightPatchPopover } from './components/modals/WeightPatchPopover.jsx';
+import { buildTutorialLessons, STAGE_TO_LESSON } from './ai/tutorialContent.js';
 
 const LS_KEY_CHECKPOINT = 'prisma_finetuned_checkpoint_v1';
 const LS_KEY_PREFS = 'prisma_prefs_v1';
+const LS_KEY_TUTORIAL = 'prisma_tutorial_progress_v1';
+
+function loadTutorialProgress() {
+  try {
+    const raw = localStorage.getItem(LS_KEY_TUTORIAL);
+    if (!raw) return { completed: [0], depth: 'beginner' };
+    const parsed = JSON.parse(raw);
+    return {
+      completed: Array.isArray(parsed.completed) ? parsed.completed : [0],
+      depth: parsed.depth === 'technical' ? 'technical' : 'beginner',
+    };
+  } catch {
+    return { completed: [0], depth: 'beginner' };
+  }
+}
 
 function loadPrefs() {
   try {
@@ -135,6 +152,35 @@ export default function App() {
   const [compareOpen, setCompareOpen] = useState(false);
   const [tourActive, setTourActive] = useState(false);
   const [tourStep, setTourStep] = useState(0);
+
+  // Tutorial interativo (11 lições)
+  const initialTutorial = useMemo(() => loadTutorialProgress(), []);
+  const [tutorialOpen, setTutorialOpen] = useState(false);
+  const [tutorialLessonIdx, setTutorialLessonIdx] = useState(0);
+  const [tutorialDepth, setTutorialDepth] = useState(initialTutorial.depth);
+  const [tutorialCompleted, setTutorialCompleted] = useState(
+    () => new Set(initialTutorial.completed)
+  );
+  const [tutorialFeedback, setTutorialFeedback] = useState('');
+  const [tutorialUndo, setTutorialUndo] = useState(null);
+  const [bpeReplaySignal, setBpeReplaySignal] = useState(0);
+  const [mlpFocusSignal, setMlpFocusSignal] = useState(null);
+  const inputRef = useRef(null);
+
+  // Persiste progresso do tutorial
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        LS_KEY_TUTORIAL,
+        JSON.stringify({
+          completed: Array.from(tutorialCompleted),
+          depth: tutorialDepth,
+        })
+      );
+    } catch {
+      // ignora
+    }
+  }, [tutorialCompleted, tutorialDepth]);
 
   // Persiste preferências
   useEffect(() => {
@@ -234,6 +280,28 @@ export default function App() {
     () => (baselineForGhost ? computeGhostDiff(baselineForGhost, result) : null),
     [baselineForGhost, result]
   );
+
+  // Lições do Tutorial calculadas dinamicamente do trace atual
+  const tutorialLessons = useMemo(
+    () =>
+      buildTutorialLessons({
+        encoding,
+        tokens: effectiveTokens,
+        result,
+        tokenizer,
+        config: model.config,
+        paramCounts: model.paramCounts,
+        meta: pretrainedData.meta,
+        decimals,
+        selectedLayer,
+      }),
+    [encoding, effectiveTokens, result, tokenizer, model, decimals, selectedLayer]
+  );
+
+  const focusedTutorialStage =
+    tutorialOpen && tutorialLessons[tutorialLessonIdx]
+      ? tutorialLessons[tutorialLessonIdx].stage
+      : null;
 
   const navigateStage = useCallback(
     (stageIdx, switchToClinical = false) => {
@@ -402,6 +470,158 @@ export default function App() {
     if (next) sonifier.playStepTick(4);
   };
 
+  const selectTutorialLesson = useCallback(
+    (idx) => {
+      const clamped = Math.max(0, Math.min(tutorialLessons.length - 1, idx));
+      setTutorialLessonIdx(clamped);
+      setTutorialFeedback('');
+      setTutorialCompleted((prev) => {
+        const next = new Set(prev);
+        next.add(clamped);
+        return next;
+      });
+      const lesson = tutorialLessons[clamped];
+      if (lesson && lesson.stage !== null && lesson.stage !== undefined) {
+        setIsPlaying(false);
+        navigateStage(lesson.stage, viewMode !== 'clinical');
+      } else {
+        sonifier.playStepTick(0);
+      }
+    },
+    [tutorialLessons, navigateStage, viewMode]
+  );
+
+  const openTutorialAtStage = useCallback(
+    (stageIdx) => {
+      const lIdx = STAGE_TO_LESSON[stageIdx] ?? 0;
+      setTourActive(false);
+      setFormulaEntry(null);
+      setTutorialOpen(true);
+      selectTutorialLesson(lIdx);
+    },
+    [selectTutorialLesson]
+  );
+
+  const handleRunTutorialExperiment = useCallback(
+    (experimentId) => {
+      setTutorialFeedback('');
+      switch (experimentId) {
+        case 'open_audit':
+          setAuditOpen(true);
+          setTutorialFeedback('Auditoria aberta com métricas reais do treino.');
+          break;
+        case 'focus_input':
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          setTimeout(() => inputRef.current?.focus(), 200);
+          setTutorialFeedback('Campo de entrada focado — teste acentos ou maiúsculas.');
+          break;
+        case 'replay_bpe':
+          navigateStage(1, viewMode !== 'clinical');
+          setBpeReplaySignal((s) => s + 1);
+          sonifier.playMergeClick(3);
+          setTutorialFeedback('Reproduzindo as fusões BPE na ordem exata do rank.');
+          break;
+        case 'highlight_embedding': {
+          const last = Math.max(0, effectiveTokenIds.length - 1);
+          setSelectedTokenIdx(last);
+          navigateStage(2, viewMode !== 'clinical');
+          setTutorialFeedback(`Focado no último token (pos #${last}) em h₀ e no mapa PCA 2D.`);
+          break;
+        }
+        case 'toggle_layer': {
+          const nextLayer = selectedLayer === 0 ? 1 : 0;
+          setSelectedLayer(nextLayer);
+          navigateStage(3, viewMode !== 'clinical');
+          setTutorialFeedback(`Alternado para Camada ${nextLayer + 1} (compare μ e σ).`);
+          break;
+        }
+        case 'compare_negation':
+          setCompareOpen(true);
+          setTutorialFeedback('Duelo aberto: compare o impacto do "não" nas probabilidades.');
+          break;
+        case 'focus_mlp_neuron': {
+          const lastPos = Math.max(0, result.trace.seqLen - 1);
+          const acts = result.trace.layers[Math.min(selectedLayer, result.trace.layers.length - 1)].mlpAct[lastPos];
+          let topIdx = 0;
+          let maxA = -1;
+          acts.forEach((v, i) => {
+            if (Math.abs(v) > maxA) {
+              maxA = Math.abs(v);
+              topIdx = i;
+            }
+          });
+          setMlpFocusSignal({ idx: topIdx, nonce: Date.now() });
+          navigateStage(5, viewMode !== 'clinical');
+          setTutorialFeedback(`Neurônio H${topIdx} selecionado (maior ativação |GELU|=${maxA.toFixed(decimals)}).`);
+          break;
+        }
+        case 'jump_logit_lens':
+          navigateStage(6, viewMode !== 'clinical');
+          setTutorialFeedback('Logit Lens em foco: compare o Top-1 entre h₀, h₁ e h₂.');
+          break;
+        case 'toggle_temp': {
+          if (!tutorialUndo || tutorialUndo.kind !== 'temp') {
+            setTutorialUndo({ kind: 'temp', prevTemp: temperature });
+          }
+          const nextTemp = temperature < 1.0 ? 1.8 : 0.2;
+          setTemperature(nextTemp);
+          navigateStage(7, viewMode !== 'clinical');
+          setTutorialFeedback(
+            nextTemp < 1
+              ? 'Modo focado (T=0.20): probabilidade concentrada no líder.'
+              : 'Modo criativo (T=1.80): distribuição espalhada e entropia maior.'
+          );
+          break;
+        }
+        case 'generate_one':
+          handleGenerateOne();
+          setTutorialFeedback('Novo token amostrado e anexado ao contexto real.');
+          break;
+        case 'toggle_mute_head': {
+          const hadMuted = interventions.mutedHeads.includes('1:0');
+          setInterventions((prev) => toggleMutedHead(prev, 1, 0));
+          if (!hadMuted) {
+            setTutorialUndo({ kind: 'mute_head', layer: 1, head: 0 });
+            setTutorialFeedback('Cabeça L2·H1 silenciada — confira o Ghost Diff verde no topo e no estágio 7.');
+          } else {
+            setTutorialUndo(null);
+            setTutorialFeedback('Cabeça L2·H1 reativada.');
+          }
+          break;
+        }
+        default:
+          break;
+      }
+    },
+    [
+      navigateStage,
+      viewMode,
+      effectiveTokenIds.length,
+      selectedLayer,
+      result,
+      decimals,
+      tutorialUndo,
+      temperature,
+      handleGenerateOne,
+      interventions.mutedHeads,
+    ]
+  );
+
+  const handleUndoTutorialExperiment = useCallback(() => {
+    if (!tutorialUndo) return;
+    if (tutorialUndo.kind === 'temp') {
+      setTemperature(tutorialUndo.prevTemp);
+      setTutorialFeedback(`Temperatura restaurada para ${tutorialUndo.prevTemp.toFixed(2)}.`);
+    } else if (tutorialUndo.kind === 'mute_head') {
+      setInterventions((prev) => {
+        if (!prev.mutedHeads.includes(`${tutorialUndo.layer}:${tutorialUndo.head}`)) return prev;
+        return toggleMutedHead(prev, tutorialUndo.layer, tutorialUndo.head);
+      });
+      setTutorialFeedback('Cabeça L2·H1 restaurada ao baseline.');
+    }
+    setTutorialUndo(null);
+  }, [tutorialUndo]);
+
   // Atalhos de teclado globais
   useEffect(() => {
     const onKeyDown = (e) => {
@@ -417,22 +637,30 @@ export default function App() {
       } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
         navigateStage(activeStage - 1);
+      } else if (tutorialOpen && e.key === '[') {
+        e.preventDefault();
+        selectTutorialLesson(tutorialLessonIdx - 1);
+      } else if (tutorialOpen && e.key === ']') {
+        e.preventDefault();
+        selectTutorialLesson(tutorialLessonIdx + 1);
       } else if (e.key === 'Escape') {
         setFormulaEntry(null);
         setAuditOpen(false);
         setCompareOpen(false);
         setTourActive(false);
+        setTutorialOpen(false);
         setWeightEditTarget(null);
       } else if (e.key.toLowerCase() === 'r') {
         setInterventions(createEmptyIntervention());
         setReverseMode(false);
         setCustomTokenIds(null);
         setGeneratedHistory([]);
+        setTutorialUndo(null);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeStage, navigateStage]);
+  }, [activeStage, navigateStage, tutorialOpen, tutorialLessonIdx, selectTutorialLesson]);
 
   const topIntentIdx = result.probsIntent.indexOf(Math.max(...result.probsIntent));
 
@@ -454,7 +682,20 @@ export default function App() {
         soundEnabled={soundEnabled}
         onToggleSound={handleToggleSound}
         onOpenAudit={() => setAuditOpen(true)}
+        onOpenTutorial={() => {
+          setTourActive(false);
+          setFormulaEntry(null);
+          setTutorialOpen((open) => {
+            const next = !open;
+            if (next) {
+              setTutorialCompleted((prev) => new Set(prev).add(tutorialLessonIdx));
+            }
+            return next;
+          });
+        }}
+        tutorialOpen={tutorialOpen}
         onStartTour={() => {
+          setTutorialOpen(false);
           setTourActive(true);
           setTourStep(0);
           navigateStage(TOUR_STOPS[0].stage, true);
@@ -482,7 +723,11 @@ export default function App() {
         modelModified={modelModified}
       />
 
-      <main className="mx-auto max-w-[1600px] px-4 pt-5 lg:px-6">
+      <main
+        className={`mx-auto max-w-[1600px] px-4 pt-5 transition-[padding] duration-200 lg:px-6 ${
+          tutorialOpen ? 'lg:pr-[396px] xl:pr-[416px]' : ''
+        }`}
+      >
         {/* HERO STAGE — Input tipográfico editorial + 5 presets contrastivos + telemetria real */}
         <section className="prisma-panel mb-5 p-4 lg:p-6">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -517,6 +762,7 @@ export default function App() {
             className="flex flex-col gap-3 md:flex-row md:items-center"
           >
             <input
+              ref={inputRef}
               type="text"
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
@@ -674,9 +920,11 @@ export default function App() {
                 encoding={encoding}
                 maxSeqLen={model.config.maxSeqLen}
                 isActive={activeStage === 0}
+                isTutorialFocus={focusedTutorialStage === 0}
                 reverseMode={reverseMode}
                 onSelect={() => setActiveStage(0)}
                 onOpenFormula={setFormulaEntry}
+                onOpenTutorial={() => openTutorialAtStage(0)}
               />
 
               <Stage1BPE
@@ -685,9 +933,12 @@ export default function App() {
                 selectedTokenIdx={selectedTokenIdx}
                 onSelectToken={setSelectedTokenIdx}
                 isActive={activeStage === 1}
+                isTutorialFocus={focusedTutorialStage === 1}
                 reverseMode={reverseMode}
                 onSelect={() => setActiveStage(1)}
                 onOpenFormula={setFormulaEntry}
+                onOpenTutorial={() => openTutorialAtStage(1)}
+                replaySignal={bpeReplaySignal}
               />
 
               <Stage2Embedding
@@ -699,9 +950,11 @@ export default function App() {
                 onSelectToken={setSelectedTokenIdx}
                 decimals={decimals}
                 isActive={activeStage === 2}
+                isTutorialFocus={focusedTutorialStage === 2}
                 reverseMode={reverseMode}
                 onSelect={() => setActiveStage(2)}
                 onOpenFormula={setFormulaEntry}
+                onOpenTutorial={() => openTutorialAtStage(2)}
               />
 
               <Stage3LayerNorm
@@ -713,9 +966,11 @@ export default function App() {
                 onSelectLayer={setSelectedLayer}
                 decimals={decimals}
                 isActive={activeStage === 3}
+                isTutorialFocus={focusedTutorialStage === 3}
                 reverseMode={reverseMode}
                 onSelect={() => setActiveStage(3)}
                 onOpenFormula={setFormulaEntry}
+                onOpenTutorial={() => openTutorialAtStage(3)}
               />
 
               <Stage4Attention
@@ -734,9 +989,11 @@ export default function App() {
                 baselineTrace={baselineForGhost?.trace || null}
                 decimals={decimals}
                 isActive={activeStage === 4}
+                isTutorialFocus={focusedTutorialStage === 4}
                 reverseMode={reverseMode}
                 onSelect={() => setActiveStage(4)}
                 onOpenFormula={setFormulaEntry}
+                onOpenTutorial={() => openTutorialAtStage(4)}
               />
 
               <Stage5MLP
@@ -754,9 +1011,12 @@ export default function App() {
                 onEditWeight={setWeightEditTarget}
                 decimals={decimals}
                 isActive={activeStage === 5}
+                isTutorialFocus={focusedTutorialStage === 5}
                 reverseMode={reverseMode}
                 onSelect={() => setActiveStage(5)}
                 onOpenFormula={setFormulaEntry}
+                onOpenTutorial={() => openTutorialAtStage(5)}
+                focusNeuronSignal={mlpFocusSignal}
               />
 
               <Stage6LogitLens
@@ -764,9 +1024,11 @@ export default function App() {
                 tokenizer={tokenizer}
                 decimals={decimals}
                 isActive={activeStage === 6}
+                isTutorialFocus={focusedTutorialStage === 6}
                 reverseMode={reverseMode}
                 onSelect={() => setActiveStage(6)}
                 onOpenFormula={setFormulaEntry}
+                onOpenTutorial={() => openTutorialAtStage(6)}
               />
 
               <Stage7Output
@@ -782,9 +1044,11 @@ export default function App() {
                 onOpenCompare={() => setCompareOpen(true)}
                 decimals={decimals}
                 isActive={activeStage === 7}
+                isTutorialFocus={focusedTutorialStage === 7}
                 reverseMode={reverseMode}
                 onSelect={() => setActiveStage(7)}
                 onOpenFormula={setFormulaEntry}
+                onOpenTutorial={() => openTutorialAtStage(7)}
               />
 
               <Stage8Narrative
@@ -793,8 +1057,10 @@ export default function App() {
                 tokenizer={tokenizer}
                 decimals={decimals}
                 isActive={activeStage === 8}
+                isTutorialFocus={focusedTutorialStage === 8}
                 reverseMode={reverseMode}
                 onSelect={() => setActiveStage(8)}
+                onOpenTutorial={() => openTutorialAtStage(8)}
                 onNavigateStage={(s) => navigateStage(s)}
                 onGenerateOne={handleGenerateOne}
                 onAutoComplete={handleAutoComplete}
@@ -836,6 +1102,29 @@ export default function App() {
           setReverseMode(false);
           setIsPlaying(false);
         }}
+      />
+
+      {/* Tutorial Interativo (11 lições) */}
+      <TutorialDrawer
+        open={tutorialOpen}
+        lessons={tutorialLessons}
+        lessonIdx={tutorialLessonIdx}
+        depth={tutorialDepth}
+        onDepthChange={setTutorialDepth}
+        onSelectLesson={selectTutorialLesson}
+        onClose={() => setTutorialOpen(false)}
+        completedSet={tutorialCompleted}
+        onResetProgress={() => {
+          setTutorialCompleted(new Set([0]));
+          setTutorialLessonIdx(0);
+          setTutorialFeedback('Progresso reiniciado.');
+        }}
+        onOpenFormula={setFormulaEntry}
+        onRunExperiment={handleRunTutorialExperiment}
+        experimentFeedback={tutorialFeedback}
+        onFocusBackprop={() => navigateStage(8, true)}
+        hasActiveUndo={Boolean(tutorialUndo)}
+        onUndoExperiment={handleUndoTutorialExperiment}
       />
 
       {/* Gaveta de fórmulas matemáticas */}

@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
   Activity,
+  BookOpen,
   Box,
   Compass,
   Download,
@@ -23,6 +24,8 @@ export function Header({
   onToggleSound,
   onOpenAudit,
   onStartTour,
+  onOpenTutorial,
+  tutorialOpen,
   onExportJson,
   onExportPng,
   interventionCount,
@@ -122,6 +125,20 @@ export function Header({
 
         {/* Controles compactos à direita */}
         <div className="flex items-center gap-1.5">
+          <button
+            onClick={onOpenTutorial}
+            className={`flex h-8 items-center gap-1.5 rounded-[8px] border px-2.5 text-xs font-medium transition-colors ${
+              tutorialOpen
+                ? 'border-[#38BDF8]/60 bg-[#38BDF8]/15 text-[#7DD3FC]'
+                : 'border-white/10 bg-white/[0.03] text-[#E4E4E7] hover:border-white/25 hover:bg-white/[0.07]'
+            }`}
+            title="Abrir tutorial guiado passo a passo"
+            aria-pressed={tutorialOpen}
+          >
+            <BookOpen className="h-3.5 w-3.5 text-[#38BDF8]" strokeWidth={1.6} />
+            <span className="hidden md:inline">Tutorial</span>
+          </button>
+
           <button
             onClick={onStartTour}
             className="flex h-8 items-center gap-1.5 rounded-[8px] border border-white/10 bg-white/[0.03] px-2.5 text-xs font-medium text-[#E4E4E7] transition-colors hover:border-white/25 hover:bg-white/[0.07]"

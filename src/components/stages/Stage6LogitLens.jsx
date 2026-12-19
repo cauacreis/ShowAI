@@ -8,9 +8,11 @@ export function Stage6LogitLens({
   tokenizer,
   decimals,
   isActive,
+  isTutorialFocus,
   reverseMode,
   onSelect,
   onOpenFormula,
+  onOpenTutorial,
 }) {
   if (!trace?.logitLens) return null;
 
@@ -27,8 +29,10 @@ export function Stage6LogitLens({
       subtitle="Projeção antecipada do estado residual intermediário (h₀, h₁, h₂) através de LN_f e W_lm = Eᵀ para revelar a mudança de hipótese."
       accentColor="#FBBF24"
       isActive={isActive}
+      isTutorialFocus={isTutorialFocus}
       reverseMode={reverseMode}
       onSelect={onSelect}
+      onOpenTutorial={onOpenTutorial}
       onOpenFormula={() =>
         onOpenFormula({
           title: 'Logit Lens',

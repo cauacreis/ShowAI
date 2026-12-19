@@ -2,7 +2,7 @@ import React from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { StageFrame } from '../shared/StageFrame.jsx';
 
-export function Stage0Input({ encoding, maxSeqLen, isActive, reverseMode, onSelect, onOpenFormula }) {
+export function Stage0Input({ encoding, maxSeqLen, isActive, isTutorialFocus, reverseMode, onSelect, onOpenFormula, onOpenTutorial }) {
   if (!encoding) return null;
 
   return (
@@ -13,8 +13,10 @@ export function Stage0Input({ encoding, maxSeqLen, isActive, reverseMode, onSele
       subtitle="Texto bruto convertido para NFC, minúsculas e espaços colapsados antes da tokenização."
       accentColor="#F4F4F5"
       isActive={isActive}
+      isTutorialFocus={isTutorialFocus}
       reverseMode={reverseMode}
       onSelect={onSelect}
+      onOpenTutorial={onOpenTutorial}
       onOpenFormula={() =>
         onOpenFormula({
           title: 'Normalização Unicode & UTF-8',
