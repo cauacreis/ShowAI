@@ -1,0 +1,76 @@
+import React from 'react';
+import { Calculator } from 'lucide-react';
+
+export function StageFrame({
+  id,
+  index,
+  title,
+  subtitle,
+  accentColor = '#38BDF8',
+  isActive,
+  reverseMode,
+  onSelect,
+  onOpenFormula,
+  badge,
+  children,
+}) {
+  return (
+    <section
+      id={id}
+      onClick={onSelect}
+      className={`prisma-panel scroll-mt-[72px] p-5 transition-colors duration-200 lg:p-6 ${
+        reverseMode
+          ? 'border-[#C084FC]/30'
+          : isActive
+            ? 'border-white/25'
+            : 'border-white/[0.08]'
+      }`}
+    >
+      <div className="mb-5 flex flex-wrap items-start justify-between gap-3 border-b border-white/[0.07] pb-4">
+        <div className="flex min-w-0 items-start gap-3">
+          <span
+            className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] border font-mono text-xs font-medium tabular-nums"
+            style={{
+              borderColor: isActive ? `${accentColor}66` : 'rgba(255,255,255,0.12)',
+              backgroundColor: isActive ? `${accentColor}1A` : 'rgba(255,255,255,0.03)',
+              color: isActive ? accentColor : '#A1A1AA',
+            }}
+          >
+            {index}
+          </span>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="font-display text-lg font-medium tracking-tight text-[#F4F4F5]">
+                {title}
+              </h2>
+              {badge && (
+                <span className="rounded-[5px] border border-white/10 bg-white/[0.04] px-2 py-0.5 font-mono text-[10px] text-[#A1A1AA] tabular-nums">
+                  {badge}
+                </span>
+              )}
+            </div>
+            {subtitle && (
+              <p className="mt-0.5 text-xs leading-relaxed text-[#A1A1AA]">{subtitle}</p>
+            )}
+          </div>
+        </div>
+
+        {onOpenFormula && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onOpenFormula();
+            }}
+            className="flex h-7 shrink-0 items-center gap-1.5 rounded-[7px] border border-white/10 bg-white/[0.03] px-2.5 font-mono text-[11px] text-[#A1A1AA] transition-colors hover:border-[#38BDF8]/40 hover:text-[#38BDF8]"
+          >
+            <Calculator className="h-3 w-3" strokeWidth={1.6} />
+            <span>Equação</span>
+          </button>
+        )}
+      </div>
+
+      {children}
+    </section>
+  );
+}
