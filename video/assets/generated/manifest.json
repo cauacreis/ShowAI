@@ -1,0 +1,47 @@
+{
+  "generatedBy": "image-generator (native Antigravity)",
+  "videoGeneratorAvailable": false,
+  "videoFallbackStrategy": "60fps procedural macro dolly, parallax, light beams and film grain over native optical plates",
+  "assets": [
+    {
+      "filename": "plate_obsidian_grid.png",
+      "type": "image",
+      "width": 1344,
+      "height": 756,
+      "scene": "Cena 1 — Specs Nuas",
+      "source": "native image-generator (no text, pure optical photography)"
+    },
+    {
+      "filename": "plate_optical_lens.png",
+      "type": "image",
+      "width": 1344,
+      "height": 756,
+      "scene": "Cena 2 — Texto -> Vetor",
+      "source": "native image-generator (no text, pure optical photography)"
+    },
+    {
+      "filename": "plate_layered_glass.png",
+      "type": "image",
+      "width": 1344,
+      "height": 756,
+      "scene": "Cena 3 & 4 — Duelo / Raio-X",
+      "source": "native image-generator (no text, pure optical photography)"
+    },
+    {
+      "filename": "plate_synaptic_macro.png",
+      "type": "image",
+      "width": 1344,
+      "height": 756,
+      "scene": "Cena 6 — Backprop Ao Vivo",
+      "source": "native image-generator (no text, pure optical photography)"
+    },
+    {
+      "filename": "plate_matte_prism_hero.png",
+      "type": "image",
+      "width": 1344,
+      "height": 756,
+      "scene": "Cena 0 & 7 — Hook / Outro / Poster",
+      "source": "native image-generator (no text, pure optical photography)"
+    }
+  ]
+}
