@@ -1,0 +1,32 @@
+1
+00:00:00,000 --> 00:00:07,450
+Todo mundo usa IA, mas quase ninguém sabe o que acontece dentro da cabeça dela. Então eu abri uma!
+
+2
+00:00:07,450 --> 00:00:17,338
+Esse é o PRISMA: uma IA local de verdade, com três mil, trezentos e sessenta e seis parâmetros. Zero nuvem. Tudo visível.
+
+3
+00:00:17,338 --> 00:00:23,878
+Primeiro, ela fatia a frase em pedacinhos chamados tokens, e joga cada um como coordenada num mapa gigante.
+
+4
+00:00:23,878 --> 00:00:30,117
+Cada palavra conversa com as anteriores, e as próximas ficam trancadas a cadeado, pra ela não colar!
+
+5
+00:00:30,117 --> 00:00:42,271
+Olha a mágica: esse app ficou muito bom vira Elogio com noventa e cinco e meio por cento. Mas coloca um único não. Bum! A atenção gruda em bom e vira Crítica quase total!
+
+6
+00:00:42,271 --> 00:00:50,977
+Depois os neurônios digerem isso, e eu posso até operar o cérebro dela! Desligo um único neurônio, e olha o resultado mudando ao vivo.
+
+7
+00:00:50,977 --> 00:00:59,481
+Mexe na temperatura e a criatividade dispara. Errou? A gente manda o erro de volta: os pesos corrigem na hora!
+
+8
+00:00:59,481 --> 00:01:09,440
+Oitenta e cinco por cento de acerto em validação e gradiente conferido na matemática. Sem caixa-preta. O código tá no meu GitHub!
+
