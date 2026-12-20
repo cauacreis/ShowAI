@@ -13,3 +13,10 @@ video/public/generated
 video/out/*.mp4
 video/out/*.wav
 video/out/stills
+video_viral/node_modules
+video_viral/public/audio
+video_viral/public/generated
+video_viral/out/*.mp4
+video_viral/out/*.wav
+video_viral/out/*.mp3
+video_viral/out/stills
