@@ -1,0 +1,26 @@
+{
+  "name": "prisma-viral-episode",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Episódio viral 9:16 e 16:9 do PRISMA com mascote PRIS, dioramas, narração PT-BR e lip-sync real",
+  "scripts": {
+    "build:data": "node scripts/export_real_traces.js",
+    "build:voice": "python scripts/build_voice.py",
+    "build:envelope": "python scripts/extract_envelope.py",
+    "build:audio": "python scripts/build_sfx_music.py",
+    "render:vertical": "remotion render src/index.js PrisViralVertical out/prisma_viral_9x16_1080p60.mp4 --codec=h264 --crf=17 --pixel-format=yuv420p --audio-codec=aac --audio-bitrate=320k",
+    "render:landscape": "remotion render src/index.js PrisViralLandscape out/prisma_viral_16x9_1080p60.mp4 --codec=h264 --crf=17 --pixel-format=yuv420p --audio-codec=aac --audio-bitrate=320k",
+    "studio": "remotion studio src/index.js"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^5.1.0",
+    "@fontsource/jetbrains-mono": "^5.1.0",
+    "@fontsource/space-grotesk": "^5.1.0",
+    "@remotion/cli": "^4.0.242",
+    "prisma-micro-transformer": "file:..",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.242"
+  }
+}

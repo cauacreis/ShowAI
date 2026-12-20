@@ -1,0 +1,55 @@
+{
+  "generatedBy": "image-generator (native Antigravity)",
+  "videoGeneratorAvailable": false,
+  "referenceLock": "mascot_master_sheet.png",
+  "assets": [
+    {
+      "filename": "mascot_master_sheet.png",
+      "width": 1344,
+      "height": 756,
+      "role": "Folha-mestra de referência do PRIS"
+    },
+    {
+      "filename": "diorama_01_lab_desk.png",
+      "width": 756,
+      "height": 1344,
+      "role": "Cena 0, 1 e 7 — Lab Desk"
+    },
+    {
+      "filename": "diorama_02_bpe_factory.png",
+      "width": 756,
+      "height": 1344,
+      "role": "Cena 2 — Fábrica BPE"
+    },
+    {
+      "filename": "diorama_03_galaxy_coords.png",
+      "width": 756,
+      "height": 1344,
+      "role": "Cena 2 & 6 — Espaço PCA / Coordenadas"
+    },
+    {
+      "filename": "diorama_04_glass_tower_locks.png",
+      "width": 756,
+      "height": 1344,
+      "role": "Cena 3 — Torre com Cadeados (Máscara Causal)"
+    },
+    {
+      "filename": "diorama_05_surgery_scale.png",
+      "width": 756,
+      "height": 1344,
+      "role": "Cena 4 & 5 — Balança & Switch Cirurgia"
+    },
+    {
+      "filename": "diorama_06_backprop_dominoes.png",
+      "width": 756,
+      "height": 1344,
+      "role": "Cena 6 — Dominós Backprop"
+    },
+    {
+      "filename": "pris_shock_hero.png",
+      "width": 756,
+      "height": 1344,
+      "role": "Cena 4 & Thumbs — PRIS em choque coral"
+    }
+  ]
+}
